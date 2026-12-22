@@ -1,0 +1,484 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://offlineassistant.local/contracts/tool_schemas.json",
+  "title": "OfflineAssistant Agent Output Envelope v1",
+  "description": "Frozen Week-1 contract for OfflineAssistant v2 QLoRA training, GBNF constrained decoding, and Android AgentOrchestrator execution.",
+  "oneOf": [
+    { "$ref": "#/$defs/tool_calls_envelope" },
+    { "$ref": "#/$defs/final_answer_envelope" },
+    { "$ref": "#/$defs/refusal_envelope" }
+  ],
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phone_number_string": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 24,
+      "pattern": "^[0-9+()\\-\\s]+$"
+    },
+    "iso_datetime_string": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2})?)?$"
+    },
+    "settings_section": {
+      "type": "string",
+      "enum": [
+        "wifi",
+        "bluetooth",
+        "display",
+        "sound",
+        "battery",
+        "storage",
+        "apps",
+        "location",
+        "security",
+        "date",
+        "language",
+        "accessibility",
+        "notifications",
+        "nfc",
+        "airplane",
+        "data",
+        "network",
+        "developer"
+      ]
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["doc", "page", "chunk_id"],
+      "properties": {
+        "doc": { "$ref": "#/$defs/non_empty_string" },
+        "page": { "type": "integer", "minimum": 1, "maximum": 99999 },
+        "chunk_id": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "tool_calls_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "calls"],
+      "properties": {
+        "type": { "const": "tool_calls" },
+        "calls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/tool_call" }
+        }
+      }
+    },
+    "final_answer_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "answer", "citations"],
+      "properties": {
+        "type": { "const": "final_answer" },
+        "answer": { "$ref": "#/$defs/non_empty_string" },
+        "citations": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "$ref": "#/$defs/citation" }
+        }
+      }
+    },
+    "refusal_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "reason", "message"],
+      "properties": {
+        "type": { "const": "refusal" },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "not_in_documents",
+            "missing_info",
+            "unsupported_offline",
+            "ambiguous_request"
+          ]
+        },
+        "message": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "tool_call": {
+      "oneOf": [
+        { "$ref": "#/$defs/call_open_app" },
+        { "$ref": "#/$defs/call_create_note" },
+        { "$ref": "#/$defs/call_get_notes" },
+        { "$ref": "#/$defs/call_delete_note" },
+        { "$ref": "#/$defs/call_set_alarm" },
+        { "$ref": "#/$defs/call_set_timer" },
+        { "$ref": "#/$defs/call_create_reminder" },
+        { "$ref": "#/$defs/call_make_call" },
+        { "$ref": "#/$defs/call_send_message" },
+        { "$ref": "#/$defs/call_play_music" },
+        { "$ref": "#/$defs/call_get_device_info" },
+        { "$ref": "#/$defs/call_search_web" },
+        { "$ref": "#/$defs/call_toggle_flashlight" },
+        { "$ref": "#/$defs/call_take_photo" },
+        { "$ref": "#/$defs/call_open_settings" },
+        { "$ref": "#/$defs/call_set_brightness" },
+        { "$ref": "#/$defs/call_toggle_wifi" },
+        { "$ref": "#/$defs/call_toggle_bluetooth" },
+        { "$ref": "#/$defs/call_search_documents" },
+        { "$ref": "#/$defs/call_search_notes" }
+      ]
+    },
+    "call_open_app": {
+      "type": "object",
+      "description": "Open an installed Android app by friendly name or package ID.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "open_app" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["app"],
+          "properties": {
+            "app": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      }
+    },
+    "call_create_note": {
+      "type": "object",
+      "description": "Save a new local note in the Room database.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "create_note" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": {
+            "text": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      }
+    },
+    "call_get_notes": {
+      "type": "object",
+      "description": "List saved local notes.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "get_notes" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "call_delete_note": {
+      "type": "object",
+      "description": "Delete a saved note by 1-based display index.",
+      "x-meta": { "requires_confirmation": true, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "delete_note" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["index"],
+          "properties": {
+            "index": { "type": "integer", "minimum": 1, "maximum": 99999 }
+          }
+        }
+      }
+    },
+    "call_set_alarm": {
+      "type": "object",
+      "description": "Set an alarm on the Android Clock app using 24-hour time.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "set_alarm" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hour", "minute"],
+          "properties": {
+            "hour": { "type": "integer", "minimum": 0, "maximum": 23 },
+            "minute": { "type": "integer", "minimum": 0, "maximum": 59 },
+            "label": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      }
+    },
+    "call_set_timer": {
+      "type": "object",
+      "description": "Start a countdown timer in seconds.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "set_timer" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["seconds"],
+          "properties": {
+            "seconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+            "label": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      }
+    },
+    "call_create_reminder": {
+      "type": "object",
+      "description": "Create a local calendar reminder event, optionally at an extracted ISO-8601 date/time.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "create_reminder" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": {
+            "text": { "$ref": "#/$defs/non_empty_string" },
+            "due_iso": { "$ref": "#/$defs/iso_datetime_string" }
+          }
+        }
+      }
+    },
+    "call_make_call": {
+      "type": "object",
+      "description": "Open the Android dialer pre-filled with a phone number (user confirmation required).",
+      "x-meta": { "requires_confirmation": true, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "make_call" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["phone_number"],
+          "properties": {
+            "phone_number": { "$ref": "#/$defs/phone_number_string" }
+          }
+        }
+      }
+    },
+    "call_send_message": {
+      "type": "object",
+      "description": "Open the Android SMS composer pre-filled with recipient and message (user confirmation required).",
+      "x-meta": { "requires_confirmation": true, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "send_message" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["phone_number", "message"],
+          "properties": {
+            "phone_number": { "$ref": "#/$defs/phone_number_string" },
+            "message": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      }
+    },
+    "call_play_music": {
+      "type": "object",
+      "description": "Launch the installed music player.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "play_music" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "call_get_device_info": {
+      "type": "object",
+      "description": "Read battery, RAM, model, and OS info locally.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "get_device_info" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "call_search_web": {
+      "type": "object",
+      "description": "Hand off a query to the device browser (requires external connectivity).",
+      "x-meta": { "requires_confirmation": false, "offline_capable": false },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "search_web" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["query"],
+          "properties": {
+            "query": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      }
+    },
+    "call_toggle_flashlight": {
+      "type": "object",
+      "description": "Turn the device camera flashlight on or off.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "toggle_flashlight" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["turn_on"],
+          "properties": {
+            "turn_on": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "call_take_photo": {
+      "type": "object",
+      "description": "Launch the camera capture intent.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "take_photo" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "call_open_settings": {
+      "type": "object",
+      "description": "Open Android Settings, optionally to a specific section.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "open_settings" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "section": { "$ref": "#/$defs/settings_section" }
+          }
+        }
+      }
+    },
+    "call_set_brightness": {
+      "type": "object",
+      "description": "Set manual screen brightness percentage (0-100).",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "set_brightness" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level"],
+          "properties": {
+            "level": { "type": "integer", "minimum": 0, "maximum": 100 }
+          }
+        }
+      }
+    },
+    "call_toggle_wifi": {
+      "type": "object",
+      "description": "Open Wi-Fi settings to enable or disable Wi-Fi (Android 10+ policy).",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "toggle_wifi" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enable"],
+          "properties": {
+            "enable": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "call_toggle_bluetooth": {
+      "type": "object",
+      "description": "Open Bluetooth settings to enable or disable Bluetooth (Android 10+ policy).",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "toggle_bluetooth" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enable"],
+          "properties": {
+            "enable": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "call_search_documents": {
+      "type": "object",
+      "description": "Run local hybrid RAG (FTS5 + vector) search over indexed PDFs and documents.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "search_documents" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["query"],
+          "properties": {
+            "query": { "$ref": "#/$defs/non_empty_string" },
+            "top_k": { "type": "integer", "minimum": 1, "maximum": 10 }
+          }
+        }
+      }
+    },
+    "call_search_notes": {
+      "type": "object",
+      "description": "Run local hybrid search over saved notes in the Room database.",
+      "x-meta": { "requires_confirmation": false, "offline_capable": true },
+      "additionalProperties": false,
+      "required": ["name", "args"],
+      "properties": {
+        "name": { "const": "search_notes" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["query"],
+          "properties": {
+            "query": { "$ref": "#/$defs/non_empty_string" },
+            "top_k": { "type": "integer", "minimum": 1, "maximum": 10 }
+          }
+        }
+      }
+    }
+  }
+}

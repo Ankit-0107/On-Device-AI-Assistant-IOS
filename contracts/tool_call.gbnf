@@ -1,0 +1,80 @@
+# OfflineAssistant v2 — Frozen Week-1 GBNF Grammar Contract
+# Matches contracts/tool_schemas.json 1:1 (canonical key ordering required).
+# Compatible with llama.cpp grammar sampler (llama_sampler_init_grammar).
+
+root ::= tool-calls-envelope | final-answer-envelope | refusal-envelope
+
+# Canonical compact whitespace cap prevents small models wasting decode tokens
+ws ::= [ \t\r\n]{0,2}
+
+# Primitives
+string-char ::= [^"\\\x7F\x00-\x1F] | "\\" (["\\bfnrt] | "u" [0-9a-fA-F]{4})
+nonempty-str ::= "\"" string-char+ "\"" ws
+phone-str ::= "\"" [0-9+() -]{3,24} "\"" ws
+bool-lit ::= ("true" | "false") ws
+pos-int ::= [1-9] [0-9]{0,4} ws
+hour-int ::= ("2" [0-3] | "1" [0-9] | [0-9]) ws
+minute-int ::= ([1-5] [0-9] | [0-9]) ws
+level-int ::= ("100" | [1-9] [0-9] | [0-9]) ws
+topk-int ::= ("10" | [1-9]) ws
+timer-sec ::= ("86400" | "86" [0-3] [0-9]{2} | "8" [0-5] [0-9]{3} | [1-7] [0-9]{4} | [1-9] [0-9]{0,3}) ws
+
+empty-obj ::= "{" ws "}" ws
+
+# Top-level envelopes (each rule begins on the same line as ::= for llama.cpp parser)
+tool-calls-envelope ::= "{" ws "\"type\"" ws ":" ws "\"tool_calls\"" ws "," ws "\"calls\"" ws ":" ws "[" ws tool-call ("," ws tool-call){0,3} "]" ws "}" ws
+
+final-answer-envelope ::= "{" ws "\"type\"" ws ":" ws "\"final_answer\"" ws "," ws "\"answer\"" ws ":" ws nonempty-str "," ws "\"citations\"" ws ":" ws citations-arr "}" ws
+
+citations-arr ::= "[" ws (citation ("," ws citation){0,9})? "]" ws
+
+citation ::= "{" ws "\"doc\"" ws ":" ws nonempty-str "," ws "\"page\"" ws ":" ws pos-int "," ws "\"chunk_id\"" ws ":" ws nonempty-str "}" ws
+
+refusal-envelope ::= "{" ws "\"type\"" ws ":" ws "\"refusal\"" ws "," ws "\"reason\"" ws ":" ws refusal-reason "," ws "\"message\"" ws ":" ws nonempty-str "}" ws
+
+refusal-reason ::= ("\"not_in_documents\"" | "\"missing_info\"" | "\"unsupported_offline\"" | "\"ambiguous_request\"") ws
+
+# Tool call union (20 tools)
+tool-call ::= call-open-app | call-create-note | call-get-notes | call-delete-note | call-set-alarm | call-set-timer | call-create-reminder | call-make-call | call-send-message | call-play-music | call-get-device-info | call-search-web | call-toggle-flashlight | call-take-photo | call-open-settings | call-set-brightness | call-toggle-wifi | call-toggle-bluetooth | call-search-documents | call-search-notes
+
+call-open-app ::= "{" ws "\"name\"" ws ":" ws "\"open_app\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"app\"" ws ":" ws nonempty-str "}" ws "}" ws
+
+call-create-note ::= "{" ws "\"name\"" ws ":" ws "\"create_note\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"text\"" ws ":" ws nonempty-str "}" ws "}" ws
+
+call-get-notes ::= "{" ws "\"name\"" ws ":" ws "\"get_notes\"" ws "," ws "\"args\"" ws ":" ws empty-obj "}" ws
+
+call-delete-note ::= "{" ws "\"name\"" ws ":" ws "\"delete_note\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"index\"" ws ":" ws pos-int "}" ws "}" ws
+
+call-set-alarm ::= "{" ws "\"name\"" ws ":" ws "\"set_alarm\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"hour\"" ws ":" ws hour-int "," ws "\"minute\"" ws ":" ws minute-int ("," ws "\"label\"" ws ":" ws nonempty-str)? "}" ws "}" ws
+
+call-set-timer ::= "{" ws "\"name\"" ws ":" ws "\"set_timer\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"seconds\"" ws ":" ws timer-sec ("," ws "\"label\"" ws ":" ws nonempty-str)? "}" ws "}" ws
+
+call-create-reminder ::= "{" ws "\"name\"" ws ":" ws "\"create_reminder\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"text\"" ws ":" ws nonempty-str ("," ws "\"due_iso\"" ws ":" ws nonempty-str)? "}" ws "}" ws
+
+call-make-call ::= "{" ws "\"name\"" ws ":" ws "\"make_call\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"phone_number\"" ws ":" ws phone-str "}" ws "}" ws
+
+call-send-message ::= "{" ws "\"name\"" ws ":" ws "\"send_message\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"phone_number\"" ws ":" ws phone-str "," ws "\"message\"" ws ":" ws nonempty-str "}" ws "}" ws
+
+call-play-music ::= "{" ws "\"name\"" ws ":" ws "\"play_music\"" ws "," ws "\"args\"" ws ":" ws empty-obj "}" ws
+
+call-get-device-info ::= "{" ws "\"name\"" ws ":" ws "\"get_device_info\"" ws "," ws "\"args\"" ws ":" ws empty-obj "}" ws
+
+call-search-web ::= "{" ws "\"name\"" ws ":" ws "\"search_web\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"query\"" ws ":" ws nonempty-str "}" ws "}" ws
+
+call-toggle-flashlight ::= "{" ws "\"name\"" ws ":" ws "\"toggle_flashlight\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"turn_on\"" ws ":" ws bool-lit "}" ws "}" ws
+
+call-take-photo ::= "{" ws "\"name\"" ws ":" ws "\"take_photo\"" ws "," ws "\"args\"" ws ":" ws empty-obj "}" ws
+
+call-open-settings ::= "{" ws "\"name\"" ws ":" ws "\"open_settings\"" ws "," ws "\"args\"" ws ":" ws "{" ws ("\"section\"" ws ":" ws settings-section)? "}" ws "}" ws
+
+settings-section ::= ("\"wifi\"" | "\"bluetooth\"" | "\"display\"" | "\"sound\"" | "\"battery\"" | "\"storage\"" | "\"apps\"" | "\"location\"" | "\"security\"" | "\"date\"" | "\"language\"" | "\"accessibility\"" | "\"notifications\"" | "\"nfc\"" | "\"airplane\"" | "\"data\"" | "\"network\"" | "\"developer\"") ws
+
+call-set-brightness ::= "{" ws "\"name\"" ws ":" ws "\"set_brightness\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"level\"" ws ":" ws level-int "}" ws "}" ws
+
+call-toggle-wifi ::= "{" ws "\"name\"" ws ":" ws "\"toggle_wifi\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"enable\"" ws ":" ws bool-lit "}" ws "}" ws
+
+call-toggle-bluetooth ::= "{" ws "\"name\"" ws ":" ws "\"toggle_bluetooth\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"enable\"" ws ":" ws bool-lit "}" ws "}" ws
+
+call-search-documents ::= "{" ws "\"name\"" ws ":" ws "\"search_documents\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"query\"" ws ":" ws nonempty-str ("," ws "\"top_k\"" ws ":" ws topk-int)? "}" ws "}" ws
+
+call-search-notes ::= "{" ws "\"name\"" ws ":" ws "\"search_notes\"" ws "," ws "\"args\"" ws ":" ws "{" ws "\"query\"" ws ":" ws nonempty-str ("," ws "\"top_k\"" ws ":" ws topk-int)? "}" ws "}" ws

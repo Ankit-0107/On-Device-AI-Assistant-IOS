@@ -1,0 +1,14 @@
+{"id":"bad_01_empty_calls","output":{"type":"tool_calls","calls":[]}}
+{"id":"bad_02_too_many_calls","output":{"type":"tool_calls","calls":[{"name":"get_notes","args":{}},{"name":"get_device_info","args":{}},{"name":"play_music","args":{}},{"name":"take_photo","args":{}},{"name":"open_settings","args":{}}]}}
+{"id":"bad_03_unknown_tool","output":{"type":"tool_calls","calls":[{"name":"delete_all_files","args":{}}]}}
+{"id":"bad_04_extra_arg","output":{"type":"tool_calls","calls":[{"name":"create_note","args":{"text":"hi","priority":"high"}}]}}
+{"id":"bad_05_alarm_hour_25","output":{"type":"tool_calls","calls":[{"name":"set_alarm","args":{"hour":25,"minute":0}}]}}
+{"id":"bad_06_brightness_150","output":{"type":"tool_calls","calls":[{"name":"set_brightness","args":{"level":150}}]}}
+{"id":"bad_07_delete_index_zero","output":{"type":"tool_calls","calls":[{"name":"delete_note","args":{"index":0}}]}}
+{"id":"bad_08_missing_required","output":{"type":"tool_calls","calls":[{"name":"send_message","args":{"phone_number":"9876543210"}}]}}
+{"id":"bad_09_bad_refusal_reason","output":{"type":"refusal","reason":"tired","message":"nope"}}
+{"id":"bad_10_bad_citation_page","output":{"type":"final_answer","answer":"ok","citations":[{"doc":"a.pdf","page":0,"chunk_id":"c1"}]}}
+{"id":"bad_11_bad_settings_section","output":{"type":"tool_calls","calls":[{"name":"open_settings","args":{"section":"secret_menu"}}]}}
+{"id":"bad_12_bad_iso_date","output":{"type":"tool_calls","calls":[{"name":"create_reminder","args":{"text":"demo","due_iso":"tomorrow"}}]}}
+{"id":"bad_13_topk_out_of_range","output":{"type":"tool_calls","calls":[{"name":"search_documents","args":{"query":"rag","top_k":20}}]}}
+{"id":"bad_14_wrong_bool_type","output":{"type":"tool_calls","calls":[{"name":"toggle_flashlight","args":{"turn_on":"yes"}}]}}

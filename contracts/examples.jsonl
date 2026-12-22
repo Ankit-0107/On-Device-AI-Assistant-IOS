@@ -1,0 +1,29 @@
+{"id":"ex_01_open_app","user":"open calculator","output":{"type":"tool_calls","calls":[{"name":"open_app","args":{"app":"calculator"}}]}}
+{"id":"ex_02_create_note","user":"save a note to buy spare USB cable","output":{"type":"tool_calls","calls":[{"name":"create_note","args":{"text":"Buy spare USB cable"}}]}}
+{"id":"ex_03_get_notes","user":"show my notes","output":{"type":"tool_calls","calls":[{"name":"get_notes","args":{}}]}}
+{"id":"ex_04_delete_note","user":"delete note 2","output":{"type":"tool_calls","calls":[{"name":"delete_note","args":{"index":2}}]}}
+{"id":"ex_05_set_alarm_minimal","user":"wake me up at 6:30 am","output":{"type":"tool_calls","calls":[{"name":"set_alarm","args":{"hour":6,"minute":30}}]}}
+{"id":"ex_06_set_alarm_labeled","user":"set alarm for 7 pm labeled Viva rehearsal","output":{"type":"tool_calls","calls":[{"name":"set_alarm","args":{"hour":19,"minute":0,"label":"Viva rehearsal"}}]}}
+{"id":"ex_07_set_timer","user":"set a 10 minute timer for tea","output":{"type":"tool_calls","calls":[{"name":"set_timer","args":{"seconds":600,"label":"Tea"}}]}}
+{"id":"ex_08_create_reminder_due","user":"remind me to submit synopsis on March 18 at 5pm","output":{"type":"tool_calls","calls":[{"name":"create_reminder","args":{"text":"Submit synopsis","due_iso":"2027-03-18T17:00"}}]}}
+{"id":"ex_09_make_call","user":"call +91 9876543210","output":{"type":"tool_calls","calls":[{"name":"make_call","args":{"phone_number":"+91 9876543210"}}]}}
+{"id":"ex_10_send_message","user":"text 9876543210 saying I am in Airplane mode","output":{"type":"tool_calls","calls":[{"name":"send_message","args":{"phone_number":"9876543210","message":"I am in Airplane mode"}}]}}
+{"id":"ex_11_play_music","user":"play some music","output":{"type":"tool_calls","calls":[{"name":"play_music","args":{}}]}}
+{"id":"ex_12_get_device_info","user":"how much battery and RAM is left","output":{"type":"tool_calls","calls":[{"name":"get_device_info","args":{}}]}}
+{"id":"ex_13_search_web","user":"search the web for llama.cpp kleidiai flags","output":{"type":"tool_calls","calls":[{"name":"search_web","args":{"query":"llama.cpp kleidiai flags"}}]}}
+{"id":"ex_14_toggle_flashlight","user":"turn on the flashlight","output":{"type":"tool_calls","calls":[{"name":"toggle_flashlight","args":{"turn_on":true}}]}}
+{"id":"ex_15_take_photo","user":"take a photo","output":{"type":"tool_calls","calls":[{"name":"take_photo","args":{}}]}}
+{"id":"ex_16_open_settings_section","user":"open battery settings","output":{"type":"tool_calls","calls":[{"name":"open_settings","args":{"section":"battery"}}]}}
+{"id":"ex_17_open_settings_root","user":"open settings","output":{"type":"tool_calls","calls":[{"name":"open_settings","args":{}}]}}
+{"id":"ex_18_set_brightness","user":"set brightness to 40 percent","output":{"type":"tool_calls","calls":[{"name":"set_brightness","args":{"level":40}}]}}
+{"id":"ex_19_toggle_wifi","user":"turn off wifi","output":{"type":"tool_calls","calls":[{"name":"toggle_wifi","args":{"enable":false}}]}}
+{"id":"ex_20_toggle_bluetooth","user":"turn on bluetooth","output":{"type":"tool_calls","calls":[{"name":"toggle_bluetooth","args":{"enable":true}}]}}
+{"id":"ex_21_search_documents","user":"check my project guidelines PDF for submission date","output":{"type":"tool_calls","calls":[{"name":"search_documents","args":{"query":"submission date","top_k":5}}]}}
+{"id":"ex_22_search_notes","user":"find notes about quantization","output":{"type":"tool_calls","calls":[{"name":"search_notes","args":{"query":"quantization"}}]}}
+{"id":"ex_23_multistep_chain","user":"look up the deadline in my syllabus PDF, save a note, and remind me","output":{"type":"tool_calls","calls":[{"name":"search_documents","args":{"query":"project submission deadline","top_k":3}},{"name":"create_note","args":{"text":"Major project deadline check pending PDF result"}},{"name":"create_reminder","args":{"text":"Major project submission deadline"}}]}}
+{"id":"ex_24_final_answer_cited","user":"What is the final submission date?","output":{"type":"final_answer","answer":"The final submission date is March 18, 2027 [guidelines.pdf:p.4].","citations":[{"doc":"guidelines.pdf","page":4,"chunk_id":"guidelines_p4_c1"}]}}
+{"id":"ex_25_final_answer_uncited","user":"What is 15 percent of 200?","output":{"type":"final_answer","answer":"15 percent of 200 is 30.","citations":[]}}
+{"id":"ex_26_refusal_not_in_docs","user":"What is my hostel room rent according to the syllabus PDF?","output":{"type":"refusal","reason":"not_in_documents","message":"I searched your indexed documents and found no mention of hostel room rent."}}
+{"id":"ex_27_refusal_missing_info","user":"Call Mom","output":{"type":"refusal","reason":"missing_info","message":"I don't have a phone number for Mom. Please provide the number to dial."}}
+{"id":"ex_28_refusal_offline","user":"Check live flight status for AI-101","output":{"type":"refusal","reason":"unsupported_offline","message":"I operate completely offline and cannot fetch live flight status."}}
+{"id":"ex_29_refusal_ambiguous","user":"Delete it","output":{"type":"refusal","reason":"ambiguous_request","message":"Which note number would you like me to delete?"}}

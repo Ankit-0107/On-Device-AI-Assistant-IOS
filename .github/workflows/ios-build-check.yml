@@ -1,0 +1,39 @@
+name: iOS Build Check (Unsigned Simulator)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios-sim:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install CMake and XcodeGen
+        run: brew install cmake xcodegen
+
+      - name: Build llama.xcframework (ios-sim only)
+        run: |
+          chmod +x ios/scripts/build_llama_xcframework.sh
+          ./ios/scripts/build_llama_xcframework.sh ios-sim
+
+      - name: Generate Xcode project with XcodeGen
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Compile unsigned iOS Simulator build
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project OfflineAssistant.xcodeproj \
+            -scheme OfflineAssistant \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            build
