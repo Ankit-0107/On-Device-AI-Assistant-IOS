@@ -2,10 +2,20 @@ name: iOS Build Check (Unsigned Simulator)
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label (switch pool if queued too long)"
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-15-intel
+          - macos-latest
+          - macos-26
 
 jobs:
   build-ios-sim:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 45
     steps:
       - name: Checkout repository
